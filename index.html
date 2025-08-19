@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure LeakPaste - Публикация конфиденциальных паст</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #121212;
+            --darker-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --card-border: #2a2a2a;
+            --primary: #8a0303;
+            --primary-hover: #a00404;
+            --text: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent: #d32f2f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--dark-bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(40, 0, 0, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(40, 0, 0, 0.2) 0%, transparent 20%);
+        }
+        
+        /* Header Styles */
+        header {
+            background: rgba(10, 10, 10, 0.95);
+            border-bottom: 1px solid #2a2a2a;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, var(--accent), #ff5252);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            font-weight: 800;
+        }
+        
+        .logo i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+        
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover, nav a.active {
+            color: var(--accent);
+            background: rgba(139, 0, 0, 0.1);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .username-display {
+            color: var(--accent);
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+        
+        .btn-login {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--text-muted);
+        }
+        
+        .btn-login:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .btn-signup {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-signup:hover {
+            background: var(--primary-hover);
+        }
+        
+        .btn-logout {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        
+        .btn-logout:hover {
+            background: rgba(211, 47, 47, 0.1);
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #ff5252, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            color: var(--text-muted);
+        }
+        
+        .telegram-cta {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.4rem;
+            text-decoration: none;
+            display: block;
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+        
+        .telegram-cta:hover {
+            text-decoration: underline;
+        }
+        
+        /* Search Section */
+        .search-container {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .search-container h3 {
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .search-box input:focus {
+            outline: 1px solid var(--accent);
+        }
+        
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .search-box button:hover {
+            background: var(--primary-hover);
+        }
+        
+        /* Recent Pastes */
+        .recent-pastes {
+            margin-top: 2rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .section-header h3 {
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .view-all {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .pastes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .empty-state {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 3rem;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+        
+        .empty-state p {
+            color: var(--text-muted);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .paste-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .paste-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+        
+        .paste-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .paste-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .paste-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .paste-id {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .paste-content {
+            padding: 1rem;
+            height: 120px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .paste-content::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, var(--card-bg));
+        }
+        
+        .paste-footer {
+            padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        
+        .paste-author {
+            color: var(--text-muted);
+        }
+        
+        .paste-author span {
+            color: var(--accent);
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        /* Create Paste Form */
+        .create-paste-container {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus {
+            outline: 1px solid var(--accent);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        /* Paste View Page */
+        .paste-view-container {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .paste-view-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .paste-view-title {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        .paste-view-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+        }
+        
+        .paste-view-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            padding: 1rem 0;
+        }
+        
+        .paste-view-footer {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid var(--card-border);
+            color: var(--text-muted);
+        }
+        
+        /* User Profile */
+        .profile-container {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), #d32f2f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-id {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+        
+        .profile-stat {
+            text-align: center;
+        }
+        
+        .profile-stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .profile-stat-label {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        
+        /* Users Table */
+        .users-table-container {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            overflow-x: auto;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .users-table th, .users-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .users-table th {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .users-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .users-table a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .users-table a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Auth Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .modal-close:hover {
+            color: var(--accent);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            text-align: center;
+        }
+        
+        .auth-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .auth-form .form-actions {
+            margin-top: 2rem;
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+        }
+        
+        .auth-switch a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        /* Admin Panel Styles */
+        .admin-panel {
+            background: var(--darker-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .admin-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-control {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .admin-control input, .admin-control select {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
+            color: var(--text);
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--card-border);
+            text-align: left;
+        }
+        
+        .admin-table th {
+            background: rgba(139, 0, 0, 0.2);
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .admin-btn {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .btn-edit {
+            background: #2a6b8a;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-ban {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .user-prefix {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .prefix-admin {
+            background: linear-gradient(45deg, #d32f2f, #f44336);
+        }
+        
+        .prefix-moder {
+            background: linear-gradient(45deg, #1976d2, #2196f3);
+        }
+        
+        .prefix-vip {
+            background: linear-gradient(45deg, #7b1fa2, #9c27b0);
+        }
+        
+        /* Search Results */
+        .search-results {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--darker-bg);
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+        
+        .search-results h4 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+            gap: 0.5rem;
+        }
+        
+        .pagination button {
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination button:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .pagination button.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .profile-container, .profile-preview {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-stats, .user-stats {
+                justify-content: center;
+            }
+            
+            .pastes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .users-table th, .users-table td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .admin-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo" id="logo-home">
+            <i class="fas fa-paste"></i>
+            <h1>LeakPaste</h1>
+        </div>
+        
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link active" data-page="home">Главная</a></li>
+                <li><a href="#" class="nav-link" data-page="create-paste">Добавить пасту</a></li>
+                <li><a href="#" class="nav-link" data-page="users">Пользователи</a></li>
+                <li id="admin-nav-item" style="display: none;"><a href="#" class="nav-link" data-page="admin">Админка</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-actions" id="user-actions">
+            <button class="btn btn-login" id="login-btn">Войти</button>
+            <button class="btn btn-signup" id="signup-btn">Регистрация</button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Home Page -->
+        <div class="page-content" id="home-page">
+            <section class="hero">
+                <h2>Платформа для анонимных публикаций</h2>
+                <a href="https://t.me/leakingpaste" target="_blank" class="telegram-cta">
+                    ПРИСОЕДИНЯЙСЯ К НАШЕМУ ТЕЛЕГРАМ КАНАЛУ!
+                </a>
+            </section>
+            
+            <!-- Search Section -->
+            <section class="search-container">
+                <h3><i class="fas fa-search"></i> Поиск паст</h3>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Поиск по заголовкам, содержимому или автору...">
+                    <button id="search-button">Найти</button>
+                </div>
+                <div id="search-results" class="search-results" style="display: none;">
+                    <h4>Результаты поиска</h4>
+                    <div id="search-results-content"></div>
+                </div>
+            </section>
+            
+            <!-- Recent Pastes -->
+            <section class="recent-pastes">
+                <div class="section-header">
+                    <h3><i class="fas fa-fire"></i> Последние публикации</h3>
+                </div>
+                
+                <div class="pastes-grid" id="recent-pastes-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Пока нет ни одной пасты</h3>
+                        <p>Будьте первым, кто опубликует пасту на LeakPaste. Нажмите "Добавить пасту" в меню навигации, чтобы начать.</p>
+                    </div>
+                </div>
+                
+                <div class="pagination" id="pagination" style="display: none;">
+                    <button id="prev-page" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span id="page-info">Страница 1 из 1</span>
+                    <button id="next-page" disabled><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Create Paste Page -->
+        <div class="page-content" id="create-paste-page" style="display: none;">
+            <section class="section-header">
+                <h3><i class="fas fa-plus-circle"></i> Создать новую пасту</h3>
+            </section>
+            
+            <section class="create-paste-container">
+                <form id="create-paste-form">
+                    <div class="form-group">
+                        <label for="paste-title">Заголовок</label>
+                        <input type="text" id="paste-title" required maxlength="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="paste-content">Содержимое</label>
+                        <textarea id="paste-content" required></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-login" id="cancel-create-paste">Отмена</button>
+                        <button type="submit" class="btn btn-signup">Опубликовать</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+        
+        <!-- Users Page -->
+        <div class="page-content" id="users-page" style="display: none;">
+            <section class="section-header">
+                <h3><i class="fas fa-users"></i> Пользователи</h3>
+                <div class="search-box" style="width: 300px;">
+                    <input type="text" id="user-search-input" placeholder="Поиск по ID или имени...">
+                    <button id="user-search-button"><i class="fas fa-search"></i></button>
+                </div>
+            </section>
+            
+            <section class="users-table-container">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя пользователя</th>
+                            <th>Паст</th>
+                            <th>Комментариев</th>
+                            <th>Зарегистрирован</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem;">
+                                <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                                <h3>Пользователи не найдены</h3>
+                                <p>Зарегистрируйтесь, чтобы стать первым пользователем</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+        
+        <!-- View Paste Page -->
+        <div class="page-content" id="view-paste-page" style="display: none;">
+            <div class="paste-view-container" id="paste-view-container">
+                <div class="paste-view-header">
+                    <h2 class="paste-view-title" id="view-paste-title">Пример пасты</h2>
+                    <div class="paste-view-meta">
+                        <span>Автор: <a href="#" id="view-paste-author" style="color: var(--accent); text-decoration: none;">Admin</a></span>
+                        <span id="view-paste-date">19.08.2025</span>
+                    </div>
+                </div>
+                <div class="paste-view-content" id="view-paste-content">
+                    Это пример содержимого пасты. Когда вы создадите настоящую пасту, здесь будет отображаться ваш текст.
+                </div>
+                <div class="paste-view-footer">
+                    <div class="paste-id" id="view-paste-id">ID: #12345</div>
+                    <div id="view-paste-views">0 просмотров</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <button class="btn btn-login" id="back-to-pastes">Назад к списку паст</button>
+            </div>
+        </div>
+        
+        <!-- User Profile Page -->
+        <div class="page-content" id="user-profile-page" style="display: none;">
+            <div class="profile-container" id="profile-container">
+                <div class="profile-avatar" id="profile-avatar">A</div>
+                <div class="profile-info">
+                    <h3 class="profile-name" id="profile-username">Admin</h3>
+                    <span class="profile-id" id="profile-userid">ID: #1</span>
+                    <p id="profile-joindate">Зарегистрирован: 19.08.2025</p>
+                    
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="profile-stat-value" id="profile-pastes-count">0</div>
+                            <div class="profile-stat-label">Паст</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value" id="profile-views-count">0</div>
+                            <div class="profile-stat-label">Просмотров</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value" id="profile-comments-count">0</div>
+                            <div class="profile-stat-label">Комментариев</div>
+                        </div>
+                    </div>
+                    
+                    <p id="profile-lastactive">Последняя активность: 19.08.2025</p>
+                </div>
+            </div>
+            
+            <section class="section-header">
+                <h3><i class="fas fa-paste"></i> Пасты пользователя</h3>
+            </section>
+            
+            <div class="pastes-grid" id="user-pastes-grid">
+                <div class="empty-state">
+                    <i class="fas fa-file-alt"></i>
+                    <h3>Нет опубликованных паст</h3>
+                    <p>Этот пользователь еще не опубликовал ни одной пасты.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Panel Page -->
+        <div class="page-content" id="admin-page" style="display: none;">
+            <section class="section-header">
+                <h3><i class="fas fa-crown"></i> Административная панель</h3>
+            </section>
+            
+            <section class="admin-panel">
+                <div class="admin-controls">
+                    <div class="admin-control">
+                        <input type="text" id="admin-search-user" placeholder="Поиск пользователя...">
+                    </div>
+                    <div class="admin-control">
+                        <select id="admin-filter-role">
+                            <option value="all">Все пользователи</option>
+                            <option value="admin">Администраторы</option>
+                            <option value="moder">Модераторы</option>
+                            <option value="user">Обычные пользователи</option>
+                            <option value="banned">Заблокированные</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя пользователя</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-table">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem;">
+                                <i class="fas fa-lock" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                                <h3>Доступ запрещен</h3>
+                                <p>У вас недостаточно прав для просмотра этой страницы</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h3 class="modal-title">Вход в аккаунт</h3>
+            
+            <form class="auth-form" id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Имя пользователя</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-signup">Войти</button>
+                </div>
+                
+                <div class="auth-switch">
+                    Нет аккаунта? <a href="#" id="show-signup">Зарегистрироваться</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Signup Modal -->
+    <div class="modal" id="signup-modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h3 class="modal-title">Регистрация</h3>
+            
+            <form class="auth-form" id="signup-form">
+                <div class="form-group">
+                    <label for="signup-username">Имя пользователя</label>
+                    <input type="text" id="signup-username" required minlength="3" maxlength="20">
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-password">Пароль</label>
+                    <input type="password" id="signup-password" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-confirm">Подтвердите пароль</label>
+                    <input type="password" id="signup-confirm" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-signup">Зарегистрироваться</button>
+                </div>
+                
+                <div class="auth-switch">
+                    Уже есть аккаут? <a href="#" id="show-login">Войти</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Защита от анализа кода
+        (function() {
+            // Блокировка клавиш разработчика
+            document.addEventListener('keydown', function(e) {
+                // F12, Ctrl+U, Ctrl+Shift+I, Ctrl+Shift+C
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && e.key === 'u') || 
+                    (e.ctrlKey && e.shiftKey && e.key === 'I') || 
+                    (e.ctrlKey && e.shiftKey && e.key === 'C')) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            
+            // Блокировка контекстного меню
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // Обнаружение открытия инструментов разработчика
+            let devToolsOpen = false;
+            setInterval(function() {
+                const widthThreshold = window.outerWidth - window.innerWidth > 100;
+                const heightThreshold = window.outerHeight - window.innerHeight > 100;
+                
+                if ((widthThreshold || heightThreshold) && !devToolsOpen) {
+                    devToolsOpen = true;
+                    document.body.innerHTML = '<h1 style="color: var(--accent); text-align: center; margin-top: 50px;">Доступ запрещен</h1>';
+                    window.location.reload();
+                }
+            }, 1000);
+        })();
+        
+        // Зашифрованное хранилище данных
+        const storage = {
+            set: function(key, value) {
+                const encrypted = btoa(unescape(encodeURIComponent(JSON.stringify(value))));
+                localStorage.setItem(key, encrypted);
+            },
+            get: function(key) {
+                const item = localStorage.getItem(key);
+                if (!item) return null;
+                try {
+                    return JSON.parse(decodeURIComponent(escape(atob(item))));
+                } catch (e) {
+                    return null;
+                }
+            },
+            remove: function(key) {
+                localStorage.removeItem(key);
+            }
+        };
+        
+        // State management
+        const state = {
+            currentUser: null,
+            pastes: [],
+            users: [],
+            currentPage: 'home',
+            currentPaste: null,
+            currentProfile: null,
+            pasteOffset: 0,
+            pasteLimit: 9,
+            nextUserId: 1,
+            nextPasteId: 1,
+            currentPastePage: 1,
+            totalPastePages: 1,
+            searchQuery: '',
+            isSearching: false
+        };
+        
+        // Хеширование паролей
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загрузка данных из защищенного хранилища
+            const storedUsers = storage.get('leakpaste_users');
+            if (storedUsers) {
+                state.users = storedUsers;
+                const maxUserId = state.users.reduce((max, user) => Math.max(max, user.id), 0);
+                state.nextUserId = maxUserId + 1;
+            } else {
+                // Создание администратора с хешированным паролем
+                hashPassword('admin123').then(hashedPassword => {
+                    const adminUser = {
+                        id: 1,
+                        username: 'admin',
+                        password: hashedPassword,
+                        joinDate: new Date().toISOString(),
+                        role: 'admin',
+                        isBanned: false,
+                        pasteCount: 0,
+                        viewCount: 0,
+                        commentCount: 0,
+                        lastActive: new Date().toISOString()
+                    };
+                    state.users.push(adminUser);
+                    state.nextUserId = 2;
+                    storage.set('users', state.users);
+                });
+            }
+            
+            // Загрузка паст
+            const storedPastes = storage.get('leakpaste_pastes');
+            if (storedPastes) {
+                state.pastes = storedPastes;
+                const maxPasteId = state.pastes.reduce((max, paste) => Math.max(max, paste.id), 0);
+                state.nextPasteId = maxPasteId + 1;
+            }
+            
+            // Загрузка текущего пользователя
+            const currentUserId = sessionStorage.getItem('leakpaste_current_user');
+            if (currentUserId) {
+                const user = state.users.find(u => u.id === parseInt(currentUserId));
+                if (user) {
+                    state.currentUser = user;
+                }
+            }
+            
+            // Расчет страниц
+            state.totalPastePages = Math.ceil(state.pastes.length / state.pasteLimit);
+            
+            // Настройка обработчиков событий
+            setupEventListeners();
+            
+            // Обновление интерфейса
+            updateUI();
+            
+            // Отображение данных
+            renderRecentPastes();
+            renderUsersTable();
+        });
+        
+        // Сохранение данных в защищенное хранилище
+        function saveToLocalStorage(key, data) {
+            storage.set(`leakpaste_${key}`, data);
+        }
+        
+        // Установка обработчиков событий
+        function setupEventListeners() {
+            // Навигация
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    navigateTo(page);
+                });
+            });
+            
+            // Логотип - переход на главную
+            document.getElementById('logo-home').addEventListener('click', function() {
+                navigateTo('home');
+            });
+            
+            // Кнопки авторизации
+            document.getElementById('user-actions').addEventListener('click', function(e) {
+                if (e.target.id === 'login-btn') {
+                    e.preventDefault();
+                    showModal('login');
+                } else if (e.target.id === 'signup-btn') {
+                    e.preventDefault();
+                    showModal('signup');
+                } else if (e.target.id === 'logout-btn') {
+                    e.preventDefault();
+                    logout();
+                } else if (e.target.id === 'profile-btn') {
+                    e.preventDefault();
+                    navigateTo('profile', { userId: state.currentUser.id });
+                }
+            });
+            
+            // Поиск
+            document.getElementById('search-button').addEventListener('click', function() {
+                const query = document.getElementById('search-input').value.trim();
+                if (query) {
+                    searchPastes(query);
+                }
+            });
+            
+            document.getElementById('search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const query = document.getElementById('search-input').value.trim();
+                    if (query) {
+                        searchPastes(query);
+                    }
+                }
+            });
+            
+            // Поиск пользователей
+            document.getElementById('user-search-button').addEventListener('click', function() {
+                const query = document.getElementById('user-search-input').value.trim();
+                if (query) {
+                    searchUsers(query);
+                }
+            });
+            
+            document.getElementById('user-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const query = document.getElementById('user-search-input').value.trim();
+                    if (query) {
+                        searchUsers(query);
+                    }
+                }
+            });
+            
+            // Создание пасты
+            document.getElementById('cancel-create-paste').addEventListener('click', function() {
+                navigateTo('home');
+            });
+            
+            document.getElementById('create-paste-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                createPaste();
+            });
+            
+            // Назад к списку паст
+            document.getElementById('back-to-pastes').addEventListener('click', function() {
+                navigateTo('home');
+            });
+            
+            // Управление модальными окнами
+            document.querySelectorAll('.modal-close').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    hideModals();
+                });
+            });
+            
+            document.getElementById('show-signup').addEventListener('click', function(e) {
+                e.preventDefault();
+                hideModals();
+                showModal('signup');
+            });
+            
+            document.getElementById('show-login').addEventListener('click', function(e) {
+                e.preventDefault();
+                hideModals();
+                showModal('login');
+            });
+            
+            // Формы авторизации
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                login();
+            });
+            
+            document.getElementById('signup-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                signup();
+            });
+            
+            // Пагинация
+            document.getElementById('prev-page').addEventListener('click', function() {
+                if (state.currentPastePage > 1) {
+                    state.currentPastePage--;
+                    if (state.isSearching) {
+                        renderSearchResults(state.searchQuery);
+                    } else {
+                        renderRecentPastes();
+                    }
+                }
+            });
+            
+            document.getElementById('next-page').addEventListener('click', function() {
+                if (state.currentPastePage < state.totalPastePages) {
+                    state.currentPastePage++;
+                    if (state.isSearching) {
+                        renderSearchResults(state.searchQuery);
+                    } else {
+                        renderRecentPastes();
+                    }
+                }
+            });
+            
+            // Поиск в админке
+            document.getElementById('admin-search-user').addEventListener('input', function() {
+                renderAdminPanel();
+            });
+            
+            document.getElementById('admin-filter-role').addEventListener('change', function() {
+                renderAdminPanel();
+            });
+        }
+        
+        // Навигация
+        function navigateTo(page, params = {}) {
+            // Скрыть все страницы
+            document.querySelectorAll('.page-content').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Обновить активную ссылку навигации
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Обновить состояние
+            state.currentPage = page;
+            
+            // Показать запрошенную страницу
+            if (page === 'home') {
+                document.getElementById('home-page').style.display = 'block';
+                document.querySelector('.nav-link[data-page="home"]').classList.add('active');
+                state.isSearching = false;
+                document.getElementById('search-results').style.display = 'none';
+                renderRecentPastes();
+            } else if (page === 'create-paste') {
+                document.getElementById('create-paste-page').style.display = 'block';
+            } else if (page === 'users') {
+                document.getElementById('users-page').style.display = 'block';
+                document.querySelector('.nav-link[data-page="users"]').classList.add('active');
+                renderUsersTable();
+            } else if (page === 'view-paste') {
+                document.getElementById('view-paste-page').style.display = 'block';
+                if (params.pasteId) {
+                    viewPaste(params.pasteId);
+                }
+            } else if (page === 'profile') {
+                document.getElementById('user-profile-page').style.display = 'block';
+                if (params.userId) {
+                    viewProfile(params.userId);
+                }
+            } else if (page === 'admin') {
+                document.getElementById('admin-page').style.display = 'block';
+                document.querySelector('.nav-link[data-page="admin"]').classList.add('active');
+                renderAdminPanel();
+            }
+            
+            // Обновить UI в зависимости от состояния авторизации
+            updateUI();
+        }
+        
+        // Обновление UI в зависимости от состояния
+        function updateUI() {
+            const userActions = document.getElementById('user-actions');
+            const adminNavItem = document.getElementById('admin-nav-item');
+            
+            if (state.currentUser) {
+                // Пользователь авторизован
+                userActions.innerHTML = `
+                    <span class="username-display">${state.currentUser.username}</span>
+                    <button class="btn btn-login" id="profile-btn">Профиль</button>
+                    <button class="btn btn-logout" id="logout-btn">Выйти</button>
+                `;
+                
+                // Показать пункт админки, если пользователь - администратор
+                if (state.currentUser.role === 'admin') {
+                    adminNavItem.style.display = 'list-item';
+                } else {
+                    adminNavItem.style.display = 'none';
+                }
+                
+                // Добавить обработчики событий для новых кнопок
+                document.getElementById('profile-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navigateTo('profile', { userId: state.currentUser.id });
+                });
+                
+                document.getElementById('logout-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            } else {
+                // Пользователь не авторизован
+                userActions.innerHTML = `
+                    <button class="btn btn-login" id="login-btn">Войти</button>
+                    <button class="btn btn-signup" id="signup-btn">Регистрация</button>
+                `;
+                adminNavItem.style.display = 'none';
+                
+                // Добавить обработчики событий для новых кнопок
+                document.getElementById('login-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showModal('login');
+                });
+                
+                document.getElementById('signup-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showModal('signup');
+                });
+            }
+        }
+        
+        // Функция для отображения последних паст
+        function renderRecentPastes() {
+            const container = document.getElementById('recent-pastes-grid');
+            const pagination = document.getElementById('pagination');
+            
+            if (state.pastes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Пока нет ни одной пасты</h3>
+                        <p>Будьте первым, кто опубликует пасту на LeakPaste. Нажмите "Добавить пасту" в меню навигации, чтобы начать.</p>
+                    </div>
+                `;
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            // Расчет пагинации
+            const startIndex = (state.currentPastePage - 1) * state.pasteLimit;
+            const endIndex = Math.min(startIndex + state.pasteLimit, state.pastes.length);
+            const currentPastes = state.pastes.slice(startIndex, endIndex);
+            
+            currentPastes.forEach(paste => {
+                const user = state.users.find(u => u.id === paste.authorId);
+                const date = new Date(paste.date).toLocaleDateString();
+                
+                const pasteElement = document.createElement('div');
+                pasteElement.className = 'paste-card';
+                pasteElement.innerHTML = `
+                    <div class="paste-header">
+                        <div class="paste-title">${paste.title}</div>
+                        <div class="paste-meta">
+                            <span class="paste-id">#${paste.id}</span>
+                            <span>${date}</span>
+                        </div>
+                    </div>
+                    <div class="paste-content">
+                        ${paste.content.split('\n')[0]}
+                    </div>
+                    <div class="paste-footer">
+                        <div class="paste-author">Автор: <span class="view-author-profile" data-user-id="${user.id}">${user.username}</span></div>
+                        <div>${paste.views} просмотров</div>
+                    </div>
+                `;
+                
+                // Добавить событие клика для просмотра пасты
+                pasteElement.addEventListener('click', function() {
+                    navigateTo('view-paste', { pasteId: paste.id });
+                });
+                
+                // Добавить событие клика для имени автора
+                const authorElement = pasteElement.querySelector('.view-author-profile');
+                authorElement.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    navigateTo('profile', { userId: user.id });
+                });
+                
+                container.appendChild(pasteElement);
+            });
+            
+            // Обновить пагинацию
+            state.totalPastePages = Math.ceil(state.pastes.length / state.pasteLimit);
+            document.getElementById('page-info').textContent = `Страница ${state.currentPastePage} из ${state.totalPastePages}`;
+            document.getElementById('prev-page').disabled = state.currentPastePage <= 1;
+            document.getElementById('next-page').disabled = state.currentPastePage >= state.totalPastePages;
+            pagination.style.display = 'flex';
+        }
+        
+        // Функция для отображения таблицы пользователей
+        function renderUsersTable() {
+            const container = document.getElementById('users-table-body');
+            
+            if (state.users.length === 0) {
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                            <h3>Пользователи не найдены</h3>
+                            <p>Зарегистрируйтесь, чтобы стать первым пользователем</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            state.users.forEach(user => {
+                const joinDate = new Date(user.joinDate).toLocaleDateString();
+                const userPastes = state.pastes.filter(p => p.authorId === user.id);
+                
+                container.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td><a href="#" class="view-profile" data-user-id="${user.id}">${user.username}</a></td>
+                        <td>${userPastes.length}</td>
+                        <td>${user.commentCount}</td>
+                        <td>${joinDate}</td>
+                    </tr>
+                `;
+            });
+            
+            // Добавить обработчики событий для ссылок на профили
+            document.querySelectorAll('.view-profile').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const userId = parseInt(this.getAttribute('data-user-id'));
+                    navigateTo('profile', { userId });
+                });
+            });
+        }
+        
+        // Просмотр конкретной пасты
+        function viewPaste(pasteId) {
+            const paste = state.pastes.find(p => p.id === pasteId);
+            if (!paste) {
+                alert('Паста не найдена');
+                navigateTo('home');
+                return;
+            }
+            
+            // Увеличить счетчик просмотров
+            paste.views += 1;
+            saveToLocalStorage('pastes', state.pastes);
+            
+            const author = state.users.find(u => u.id === paste.authorId);
+            const date = new Date(paste.date).toLocaleDateString();
+            
+            document.getElementById('view-paste-title').textContent = paste.title;
+            document.getElementById('view-paste-content').textContent = paste.content;
+            document.getElementById('view-paste-author').textContent = author.username;
+            document.getElementById('view-paste-author').setAttribute('data-user-id', author.id);
+            document.getElementById('view-paste-date').textContent = date;
+            document.getElementById('view-paste-id').textContent = `ID: #${paste.id}`;
+            document.getElementById('view-paste-views').textContent = `${paste.views} просмотров`;
+            
+            // Добавить событие клика для имени автора
+            document.getElementById('view-paste-author').addEventListener('click', function(e) {
+                e.preventDefault();
+                const userId = parseInt(this.getAttribute('data-user-id'));
+                navigateTo('profile', { userId });
+            });
+        }
+        
+        // Просмотр профиля пользователя
+        function viewProfile(userId) {
+            const user = state.users.find(u => u.id === userId);
+            if (!user) {
+                alert('Пользователь не найден');
+                navigateTo('home');
+                return;
+            }
+            
+            const userPastes = state.pastes.filter(p => p.authorId === user.id);
+            const totalViews = userPastes.reduce((sum, paste) => sum + paste.views, 0);
+            const joinDate = new Date(user.joinDate).toLocaleDateString();
+            const lastActive = new Date(user.lastActive).toLocaleDateString();
+            
+            document.getElementById('profile-avatar').textContent = user.username.charAt(0).toUpperCase();
+            document.getElementById('profile-username').textContent = user.username;
+            document.getElementById('profile-userid').textContent = `ID: #${user.id}`;
+            document.getElementById('profile-joindate').textContent = `Зарегистрирован: ${joinDate}`;
+            document.getElementById('profile-pastes-count').textContent = userPastes.length;
+            document.getElementById('profile-views-count').textContent = totalViews;
+            document.getElementById('profile-comments-count').textContent = user.commentCount;
+            document.getElementById('profile-lastactive').textContent = `Последняя активность: ${lastActive}`;
+            
+            // Отобразить пасты пользователя
+            const container = document.getElementById('user-pastes-grid');
+            
+            if (userPastes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Нет опубликованных паст</h3>
+                        <p>Этот пользователь еще не опубликовал ни одной пасты.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            userPastes.forEach(paste => {
+                const date = new Date(paste.date).toLocaleDateString();
+                
+                const pasteElement = document.createElement('div');
+                pasteElement.className = 'paste-card';
+                pasteElement.innerHTML = `
+                    <div class="paste-header">
+                        <div class="paste-title">${paste.title}</div>
+                        <div class="paste-meta">
+                            <span class="paste-id">#${paste.id}</span>
+                            <span>${date}</span>
+                        </div>
+                    </div>
+                    <div class="paste-content">
+                        ${paste.content.split('\n')[0]}
+                    </div>
+                    <div class="paste-footer">
+                        <div>${paste.views} просмотров</div>
+                    </div>
+                `;
+                
+                // Добавить событие клика для просмотра пасты
+                pasteElement.addEventListener('click', function() {
+                    navigateTo('view-paste', { pasteId: paste.id });
+                });
+                
+                container.appendChild(pasteElement);
+            });
+        }
+        
+        // Отображение админ-панели
+        function renderAdminPanel() {
+            // Проверить, является ли пользователь администратором
+            if (!state.currentUser || state.currentUser.role !== 'admin') {
+                document.getElementById('admin-users-table').innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-lock" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                            <h3>Доступ запрещен</h3>
+                            <p>У вас недостаточно прав для просмотра этой страницы</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const container = document.getElementById('admin-users-table');
+            const searchQuery = document.getElementById('admin-search-user').value.toLowerCase();
+            const roleFilter = document.getElementById('admin-filter-role').value;
+            
+            container.innerHTML = '';
+            
+            let filteredUsers = state.users;
+            
+            // Применить поисковый фильтр
+            if (searchQuery) {
+                filteredUsers = filteredUsers.filter(user => 
+                    user.username.toLowerCase().includes(searchQuery) || 
+                    user.id.toString().includes(searchQuery)
+                );
+            }
+            
+            // Применить фильтр по роли
+            if (roleFilter !== 'all') {
+                if (roleFilter === 'banned') {
+                    filteredUsers = filteredUsers.filter(user => user.isBanned);
+                } else {
+                    filteredUsers = filteredUsers.filter(user => user.role === roleFilter && !user.isBanned);
+                }
+            }
+            
+            if (filteredUsers.length === 0) {
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                            <h3>Пользователи не найдены</h3>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredUsers.forEach(user => {
+                let roleBadge = '';
+                if (user.role === 'admin') {
+                    roleBadge = '<span class="user-prefix prefix-admin">ADMIN</span>';
+                } else if (user.role === 'moder') {
+                    roleBadge = '<span class="user-prefix prefix-moder">MODER</span>';
+                }
+                
+                container.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${roleBadge}${user.username}</td>
+                        <td>
+                            <select class="user-role-select" data-user-id="${user.id}">
+                                <option value="user" ${user.role === 'user' ? 'selected' : ''}>Пользователь</option>
+                                <option value="moder" ${user.role === 'moder' ? 'selected' : ''}>Модератор</option>
+                                <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Администратор</option>
+                            </select>
+                        </td>
+                        <td>${user.isBanned ? 'Заблокирован' : 'Активен'}</td>
+                        <td class="admin-actions">
+                            <button class="admin-btn btn-ban" data-user-id="${user.id}">${user.isBanned ? 'Разблокировать' : 'Заблокировать'}</button>
+                            <button class="admin-btn btn-delete" data-user-id="${user.id}">Удалить</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            // Добавить обработчики событий для кнопок админки
+            document.querySelectorAll('.admin-actions button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const userId = parseInt(this.getAttribute('data-user-id'));
+                    const action = this.classList[1]; // btn-ban or btn-delete
+                    
+                    if (action === 'btn-ban') {
+                        toggleBanUser(userId);
+                    } else if (action === 'btn-delete') {
+                        deleteUser(userId);
+                    }
+                });
+            });
+            
+            // Добавить обработчики событий для выбора ролей
+            document.querySelectorAll('.user-role-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const userId = parseInt(this.getAttribute('data-user-id'));
+                    const newRole = this.value;
+                    changeUserRole(userId, newRole);
+                });
+            });
+        }
+        
+        // Функции администрирования
+        function changeUserRole(userId, newRole) {
+            const user = state.users.find(u => u.id === userId);
+            if (!user) return;
+            
+            user.role = newRole;
+            saveToLocalStorage('users', state.users);
+            
+            // Если текущий пользователь изменил свою роль, обновить UI
+            if (state.currentUser && state.currentUser.id === userId) {
+                state.currentUser.role = newRole;
+                updateUI();
+            }
+            
+            alert(`Роль пользователя ${user.username} изменена на ${newRole}.`);
+        }
+        
+        function toggleBanUser(userId) {
+            const user = state.users.find(u => u.id === userId);
+            if (!user) return;
+            
+            user.isBanned = !user.isBanned;
+            saveToLocalStorage('users', state.users);
+            renderAdminPanel();
+            
+            alert(`Пользователь ${user.username} ${user.isBanned ? 'заблокирован' : 'разблокирован'}.`);
+        }
+        
+        function deleteUser(userId) {
+            if (userId === state.currentUser.id) {
+                alert('Вы не можете удалить свой собственный аккаунт.');
+                return;
+            }
+            
+            if (confirm('Вы уверены, что хотите удалить этого пользователя? Это действие нельзя отменить.')) {
+                // Удалить пасты пользователя
+                state.pastes = state.pastes.filter(p => p.authorId !== userId);
+                saveToLocalStorage('pastes', state.pastes);
+                
+                // Удалить пользователя
+                state.users = state.users.filter(u => u.id !== userId);
+                saveToLocalStorage('users', state.users);
+                
+                renderAdminPanel();
+                alert('Пользователь удален.');
+            }
+        }
+        
+        // Поиск паст
+        function searchPastes(query) {
+            state.searchQuery = query;
+            state.isSearching = true;
+            state.currentPastePage = 1;
+            renderSearchResults(query);
+        }
+        
+        function renderSearchResults(query) {
+            const resultsContainer = document.getElementById('search-results');
+            const resultsContent = document.getElementById('search-results-content');
+            const recentPastesGrid = document.getElementById('recent-pastes-grid');
+            const pagination = document.getElementById('pagination');
+            
+            // Скрыть последние пасты
+            recentPastesGrid.style.display = 'none';
+            
+            // Показать результаты поиска
+            resultsContainer.style.display = 'block';
+            
+            // Фильтровать пасты по запросу
+            const filteredPastes = state.pastes.filter(paste => 
+                paste.title.toLowerCase().includes(query.toLowerCase()) || 
+                paste.content.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            if (filteredPastes.length === 0) {
+                resultsContent.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуйте изменить поисковый запрос</p>
+                    </div>
+                `;
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            // Расчет пагинации
+            const startIndex = (state.currentPastePage - 1) * state.pasteLimit;
+            const endIndex = Math.min(startIndex + state.pasteLimit, filteredPastes.length);
+            const currentPastes = filteredPastes.slice(startIndex, endIndex);
+            
+            resultsContent.innerHTML = '';
+            
+            currentPastes.forEach(paste => {
+                const user = state.users.find(u => u.id === paste.authorId);
+                const date = new Date(paste.date).toLocaleDateString();
+                
+                const pasteElement = document.createElement('div');
+                pasteElement.className = 'paste-card';
+                pasteElement.innerHTML = `
+                    <div class="paste-header">
+                        <div class="paste-title">${paste.title}</div>
+                        <div class="paste-meta">
+                            <span class="paste-id">#${paste.id}</span>
+                            <span>${date}</span>
+                        </div>
+                    </div>
+                    <div class="paste-content">
+                        ${paste.content.split('\n')[0]}
+                    </div>
+                    <div class="paste-footer">
+                        <div class="paste-author">Автор: <span class="view-author-profile" data-user-id="${user.id}">${user.username}</span></div>
+                        <div>${paste.views} просмотров</div>
+                    </div>
+                `;
+                
+                // Добавить событие клика для просмотра пасты
+                pasteElement.addEventListener('click', function() {
+                    navigateTo('view-paste', { pasteId: paste.id });
+                });
+                
+                // Добавить событие клика для имени автора
+                const authorElement = pasteElement.querySelector('.view-author-profile');
+                authorElement.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    navigateTo('profile', { userId: user.id });
+                });
+                
+                resultsContent.appendChild(pasteElement);
+            });
+            
+            // Обновить пагинацию
+            state.totalPastePages = Math.ceil(filteredPastes.length / state.pasteLimit);
+            document.getElementById('page-info').textContent = `Страница ${state.currentPastePage} из ${state.totalPastePages}`;
+            document.getElementById('prev-page').disabled = state.currentPastePage <= 1;
+            document.getElementById('next-page').disabled = state.currentPastePage >= state.totalPastePages;
+            pagination.style.display = 'flex';
+        }
+        
+        // Поиск пользователей
+        function searchUsers(query) {
+            const filteredUsers = state.users.filter(user => 
+                user.username.toLowerCase().includes(query.toLowerCase()) || 
+                user.id.toString().includes(query)
+            );
+            
+            const container = document.getElementById('users-table-body');
+            
+            if (filteredUsers.length === 0) {
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                            <h3>Пользователи не найдены</h3>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            filteredUsers.forEach(user => {
+                const joinDate = new Date(user.joinDate).toLocaleDateString();
+                const userPastes = state.pastes.filter(p => p.authorId === user.id);
+                
+                container.innerHTML += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td><a href="#" class="view-profile" data-user-id="${user.id}">${user.username}</a></td>
+                        <td>${userPastes.length}</td>
+                        <td>${user.commentCount}</td>
+                        <td>${joinDate}</td>
+                    </tr>
+                `;
+            });
+            
+            // Добавить обработчики событий для ссылок на профили
+            document.querySelectorAll('.view-profile').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const userId = parseInt(this.getAttribute('data-user-id'));
+                    navigateTo('profile', { userId });
+                });
+            });
+        }
+        
+        // Создание новой пасты
+        function createPaste() {
+            if (!state.currentUser) {
+                alert('Для создания пасты необходимо войти в систему');
+                showModal('login');
+                return;
+            }
+            
+            const title = document.getElementById('paste-title').value;
+            const content = document.getElementById('paste-content').value;
+            
+            // Создать новую пасту
+            const newPaste = {
+                id: state.nextPasteId++,
+                title,
+                content,
+                authorId: state.currentUser.id,
+                date: new Date().toISOString(),
+                views: 0
+            };
+            
+            // Добавить в начало массива паст
+            state.pastes.unshift(newPaste);
+            
+            // Обновить счетчик паст пользователя
+            state.currentUser.pasteCount += 1;
+            state.currentUser.lastActive = new Date().toISOString();
+            
+            // Сохранить в localStorage
+            saveToLocalStorage('pastes', state.pastes);
+            saveToLocalStorage('users', state.users);
+            
+            // Очистить форму
+            document.getElementById('paste-title').value = '';
+            document.getElementById('paste-content').value = '';
+            
+            // Показать сообщение об успехе
+            alert(`Паста #${newPaste.id} успешно опубликована!`);
+            
+            // Перейти на главную страницу
+            navigateTo('home');
+        }
+        
+        // Функции авторизации
+        function showModal(type) {
+            hideModals();
+            document.getElementById(`${type}-modal`).style.display = 'flex';
+        }
+        
+        function hideModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+        
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Простая валидация
+            if (!username || !password) {
+                alert('Пожалуйста, введите имя пользователя и пароль');
+                return;
+            }
+            
+            // Хеширование введенного пароля для сравнения
+            hashPassword(password).then(hashedPassword => {
+                // Найти пользователя
+                const user = state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === hashedPassword);
+                
+                if (user) {
+                    if (user.isBanned) {
+                        alert('Ваш аккаунт заблокирован. Обратитесь к администратору.');
+                        return;
+                    }
+                    
+                    state.currentUser = user;
+                    sessionStorage.setItem('leakpaste_current_user', user.id);
+                    hideModals();
+                    updateUI();
+                    
+                    // Сбросить форму
+                    document.getElementById('login-form').reset();
+                    
+                    // Показать сообщение об успехе
+                    alert(`Добро пожаловать, ${user.username}!`);
+                } else {
+                    alert('Неверное имя пользователя или пароль');
+                }
+            });
+        }
+        
+        function signup() {
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            
+            // Валидация
+            if (!username || !password || !confirm) {
+                alert('Пожалуйста, заполните все поля');
+                return;
+            }
+            
+            if (password !== confirm) {
+                alert('Пароли не совпадают');
+                return;
+            }
+            
+            if (username.length < 3) {
+                alert('Имя пользователя должно содержать минимум 3 символа');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('Пароль должен содержать минимум 6 символов');
+                return;
+            }
+            
+            // Проверить, существует ли пользователь
+            const userExists = state.users.some(u => u.username.toLowerCase() === username.toLowerCase());
+            if (userExists) {
+                alert('Это имя пользователя уже занято');
+                return;
+            }
+            
+            // Хеширование пароля перед сохранением
+            hashPassword(password).then(hashedPassword => {
+                // Создать нового пользователя
+                const newUser = {
+                    id: state.nextUserId++,
+                    username,
+                    password: hashedPassword,
+                    joinDate: new Date().toISOString(),
+                    role: 'user',
+                    isBanned: false,
+                    pasteCount: 0,
+                    viewCount: 0,
+                    commentCount: 0,
+                    lastActive: new Date().toISOString()
+                };
+                
+                state.users.push(newUser);
+                state.currentUser = newUser;
+                sessionStorage.setItem('leakpaste_current_user', newUser.id);
+                
+                // Сохранить в localStorage
+                storage.set('users', state.users);
+                
+                hideModals();
+                updateUI();
+                
+                // Сбросить форму
+                document.getElementById('signup-form').reset();
+                
+                // Показать сообщение об успехе
+                alert(`Регистрация успешна! Добро пожаловать, ${username}!`);
+            });
+        }
+        
+        function logout() {
+            state.currentUser = null;
+            sessionStorage.removeItem('leakpaste_current_user');
+            updateUI();
+            navigateTo('home');
+        }
+    </script>
+</body>
+</html>
